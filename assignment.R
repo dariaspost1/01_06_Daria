@@ -18,7 +18,7 @@ if (!dir.exists("letters")) {
   unzip("letters.zip")
 }
 
-my_xmls <- list.files("./letters", pattern = "\\.xml$", full.names = TRUE, ignore.case = TRUE)
+my_xmls <- list.files()
 
 # пишем код для одного письма
 test_xml <- my_xmls[1]
@@ -26,18 +26,16 @@ doc <- read_xml(test_xml)
 ns <- xml_ns(doc) 
 
 # дата письма
-date <- xml_find_all(doc,"correspAction[@type='sending']") |> 
-  xml_find_all(date, "date[@unit='when']")  |> 
-  xml_text()               
+date <- xml_find_first(doc, "//d1:correspAction[@type='sending']/d1:date", ns) |> 
+  xml_attr("when")             
      
 # адресат письма
-corresp <- xml_find_all(doc,"correspAction[@type='receiving']") |> 
-  xml_find_all(corresp, "persName[@unit='ref']") |> 
+corresp <- xml_find_all(doc, "//d1:correspAction[@type='receiving']/d1:persName", ns) |> 
   xml_text()
 
 # том 
 
-vol <- xml_find_all(doc,"biblScope[@unit='vol']") |> 
+vol <- xml_find_all(doc,"//d1:biblScope[@unit='vol']") |> 
   xml_text()
 
 ### ---------------------------###
@@ -47,13 +45,11 @@ read_letter <- function(xml_path) {
 doc <- read_xml(xml_path)
 ns <- xml_ns(doc) 
 
-date <- xml_find_all(doc,"correspAction[@type='sending']") |> 
-  xml_find_all(date, "date[@unit='when']")  |> 
+date <- xml_find_first(doc, "//d1:correspAction[@type='sending']/d1:date", ns) |> 
+  xml_attr("when")
+corresp <- xml_find_all(doc, "//d1:correspAction[@type='receiving']/d1:persName", ns) |> 
   xml_text()
-corresp <- xml_find_all(doc,"correspAction[@type='receiving']") |> 
-  xml_find_all(corresp, "persName[@unit='ref']") |> 
-  xml_text()
-vol <- xml_find_all(doc,"biblScope[@unit='vol']") |> 
+vol <- xml_find_all(doc,"//d1:biblScope[@unit='vol']") |> 
   xml_text()
   
   # записываем в тиббл
