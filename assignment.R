@@ -18,28 +18,40 @@ if (!dir.exists("letters")) {
   unzip("letters.zip")
 }
 
-my_xmls <- # ваш код здесь 
+my_xmls <- list.files("./letters") 
 
 # пишем код для одного письма
 test_xml <- my_xmls[1]
-doc <- # ваш код здесь 
-ns <- # ваш код здесь 
+doc <- read_xml(test_xml)
+ns <- xml_ns(doc) 
 
 # дата письма
-date <- # ваш код здесь 
-
+date <- xml_find_all(test_xml,"correspAction[@type='sending']")
+xml_find_all(date, "date[@unit='when']")                   
+     
 # адресат письма
-corresp <- # ваш код здесь 
+corresp <- xml_find_all(test_xml,"correspAction[@type='receiving']")
+xml_find_all(corresp, "persName[@unit='ref']")
 
 # том 
 
-vol <- # ваш код здесь 
+vol <- xml_find_all(test_xml,"biblScope[@unit='vol']")
 
 ### ---------------------------###
 ## теперь оборачиваем в функцию
 read_letter <- function(xml_path) {
 
-  # ваш код здесь 
+doc <- read_xml(xml_path)
+ns <- xml_ns(doc) 
+
+date <- xml_find_all(test_xml,"correspAction[@type='sending']")
+xml_find_all(date, "date[@unit='when']")                   
+    
+corresp <- xml_find_all(test_xml,"correspAction[@type='receiving']")
+xml_find_all(corresp, "persName[@unit='ref']")
+
+vol <- xml_find_all(test_xml,"biblScope[@unit='vol']")
+ 
   
   # записываем в тиббл
   res <- tibble(
